@@ -2,6 +2,8 @@ import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import swaggerUi from 'swagger-ui-express';
+import { openapiSpec } from './docs/openapi';
 import mongoose from 'mongoose';
 import { config } from './config/env';
 import { redisClient } from './config/redis';
@@ -41,7 +43,9 @@ export class App {
   }
 
   private configureMiddleware(): void {
-    this.app.use(helmet());
+    // Swagger UI uses inline scripts and styles, so the strict CSP is disabled
+    // for the docs page to render correctly.
+    this.app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
     // In production, restrict CORS to configured origins; in development, allow flexible origin reflection
     const corsOrigin = config.isProduction
       ? (config.cors.origin === '*' ? false : config.cors.origin)
@@ -120,6 +124,12 @@ export class App {
         },
       });
     });
+
+    // Interactive API docs
+    this.app.get('/docs.json', (req: Request, res: Response) => {
+      res.status(200).json(openapiSpec);
+    });
+    this.app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
     // Mount API modules
     this.app.use('/api/auth', authRoutes);
