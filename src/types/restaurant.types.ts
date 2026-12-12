@@ -9,6 +9,20 @@ export interface IRestaurantAddress {
   location: IGeoPoint;
 }
 
+export interface IRestaurantMenuCategory {
+  label: string;
+  imageUrl?: string;
+}
+
+export interface IRestaurantPayoutAccount {
+  _id?: Types.ObjectId;
+  bankName: string;
+  bankCode?: string;
+  accountNumber: string;
+  accountName: string;
+  isDefault: boolean;
+}
+
 export interface IRestaurantOpeningHours {
   open: string;
   close: string;
@@ -30,6 +44,8 @@ export interface IRestaurant extends Document {
   deliveryFee: number;
   minimumOrder: number;
   isFeatured: boolean;
+  menuCategories?: IRestaurantMenuCategory[];
+  payoutAccounts?: IRestaurantPayoutAccount[];
   createdAt: Date;
   updatedAt: Date;
 }

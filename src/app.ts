@@ -27,6 +27,7 @@ import reviewRoutes from './routes/review.routes';
 import promoRoutes from './routes/promo.routes';
 import referralRoutes from './routes/referral.routes';
 import roleRoutes from './routes/role.routes';
+import vendorRoutes from './routes/vendor.routes';
 
 export class App {
   private readonly app: Application;
@@ -147,6 +148,7 @@ export class App {
     this.app.use('/api/promos', promoRoutes);
     this.app.use('/api/referrals', referralRoutes);
     this.app.use('/api/admin/roles', roleRoutes);
+    this.app.use('/api/vendor', vendorRoutes);
   }
 
   private configureErrorHandling(): void {

@@ -62,6 +62,15 @@ export const config = {
     clientId: process.env.GOOGLE_CLIENT_ID || 'eat_easy_google_client_id.apps.googleusercontent.com',
   },
 
+  // Brevo Transactional Email
+  brevo: {
+    apiKey: process.env.BREVO_API_KEY || '',
+    senderEmail: process.env.BREVO_SENDER_EMAIL || 'no-reply@eateasy.app',
+    senderName: process.env.BREVO_SENDER_NAME || 'EatEasy',
+    replyToEmail: process.env.BREVO_REPLY_TO_EMAIL || 'support@eateasy.app',
+    baseUrl: process.env.BREVO_BASE_URL || 'https://api.brevo.com/v3',
+  },
+
   // OPay Payment Gateway (Dedicated Wallet Top-up Channel)
   opay: {
     merchantId: process.env.OPAY_MERCHANT_ID || 'mock_opay_merchant_id',

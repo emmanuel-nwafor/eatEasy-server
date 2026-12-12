@@ -106,6 +106,22 @@ add('/api/auth/addresses/{id}', 'delete', op('delete', 'Auth', 'Delete a saved d
   parameters: [pathId()],
   responses: noContent,
 }));
+add('/api/auth/password/forgot', 'post', op('post', 'Auth', 'Send a password reset code by email', {
+  requestBody: jsonBody('Account email'),
+  security: [],
+}));
+add('/api/auth/password/reset', 'post', op('post', 'Auth', 'Reset a password with an email code', {
+  requestBody: jsonBody('Email, code and new password'),
+  security: [],
+}));
+add('/api/auth/email/verify/send', 'post', op('post', 'Auth', 'Send an email verification code', {
+  requestBody: jsonBody('Account email'),
+  security: [],
+}));
+add('/api/auth/email/verify', 'post', op('post', 'Auth', 'Verify an email with a code', {
+  requestBody: jsonBody('Email and code'),
+  security: [],
+}));
 
 // Restaurants
 add('/api/restaurants', 'get', op('get', 'Restaurants', 'List restaurants', { security: [] }));
@@ -154,6 +170,41 @@ add('/api/restaurants/{id}/menu/{itemId}', 'delete', op('delete', 'Restaurants',
   parameters: [pathId(), pathId('itemId')],
   responses: noContent,
 }));
+
+// Vendor namespace
+const VENDOR_ROUTES: [HttpMethod, string, string][] = [
+  ['get', '/api/vendor/store', 'Get the vendor store profile'],
+  ['put', '/api/vendor/store', 'Update the vendor store profile'],
+  ['patch', '/api/vendor/store/status', 'Open or close the store'],
+  ['get', '/api/vendor/menu', 'List vendor menu items'],
+  ['post', '/api/vendor/menu', 'Create a menu item'],
+  ['put', '/api/vendor/menu/{itemId}', 'Update a menu item'],
+  ['delete', '/api/vendor/menu/{itemId}', 'Delete a menu item'],
+  ['patch', '/api/vendor/menu/{itemId}/availability', 'Set menu item availability'],
+  ['get', '/api/vendor/menu/categories', 'List vendor categories'],
+  ['post', '/api/vendor/menu/categories', 'Create a category'],
+  ['patch', '/api/vendor/menu/categories/{label}', 'Update a category'],
+  ['delete', '/api/vendor/menu/categories/{label}', 'Delete a category'],
+  ['get', '/api/vendor/orders', 'List vendor orders'],
+  ['get', '/api/vendor/orders/{orderId}', 'Get a vendor order'],
+  ['post', '/api/vendor/orders/{orderId}/accept', 'Accept an order'],
+  ['post', '/api/vendor/orders/{orderId}/decline', 'Decline an order'],
+  ['post', '/api/vendor/orders/{orderId}/ready', 'Mark an order ready'],
+  ['post', '/api/vendor/orders/{orderId}/hand-over', 'Hand an order to the rider'],
+  ['get', '/api/vendor/reviews', 'List store reviews'],
+  ['post', '/api/vendor/reviews/{reviewId}/reply', 'Reply to a store review'],
+  ['get', '/api/vendor/earnings/summary', 'Get the earnings summary'],
+  ['get', '/api/vendor/earnings/breakdown', 'Get the earnings breakdown'],
+  ['get', '/api/vendor/payout-accounts', 'List payout accounts'],
+  ['post', '/api/vendor/payout-accounts', 'Add a payout account'],
+  ['put', '/api/vendor/payout-accounts/default', 'Replace the default payout account'],
+  ['get', '/api/vendor/payout-accounts/history', 'List payout history'],
+  ['patch', '/api/vendor/payout-accounts/{accountId}/default', 'Set the default payout account'],
+];
+
+VENDOR_ROUTES.forEach(([method, path, summary]) => {
+  add(path, method, op(method, 'Vendor', summary));
+});
 
 // Orders
 add('/api/orders', 'post', op('post', 'Orders', 'Place an order', {
@@ -379,6 +430,7 @@ add('/api/admin/roles/{id}', 'delete', op('delete', 'Roles', 'Delete a role', {
 
 const TAGS = [
   'Auth',
+  'Vendor',
   'Restaurants',
   'Orders',
   'Wallet',

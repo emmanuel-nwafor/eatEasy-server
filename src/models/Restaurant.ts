@@ -30,6 +30,21 @@ const RestaurantSchema = new Schema<IRestaurant>(
     deliveryFee: { type: Number, default: 500 },
     minimumOrder: { type: Number, default: 1000 },
     isFeatured: { type: Boolean, default: false },
+    menuCategories: [
+      {
+        label: { type: String, required: true, trim: true },
+        imageUrl: { type: String },
+      },
+    ],
+    payoutAccounts: [
+      {
+        bankName: { type: String, required: true },
+        bankCode: { type: String },
+        accountNumber: { type: String, required: true },
+        accountName: { type: String, required: true },
+        isDefault: { type: Boolean, default: false },
+      },
+    ],
   },
   {
     timestamps: true,

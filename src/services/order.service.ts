@@ -324,7 +324,11 @@ export class OrderService implements IOrderService {
         throw ApiError.forbidden('Only the restaurant or an administrator can update kitchen preparation status');
       }
     } else if (newStatus === OrderStatus.OUT_FOR_DELIVERY || newStatus === OrderStatus.DELIVERED) {
-      if (!isRider && !isAdmin) {
+      // The kitchen can hand a ready order to the rider, which starts delivery.
+      const isVendorHandover =
+        isRestaurantOwner && newStatus === OrderStatus.OUT_FOR_DELIVERY && Boolean(order.riderId);
+
+      if (!isRider && !isAdmin && !isVendorHandover) {
         throw ApiError.forbidden('Only the assigned rider or an administrator can update delivery status');
       }
     } else if (newStatus === OrderStatus.PENDING || newStatus === OrderStatus.SCHEDULED) {

@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { EmailService, emailService } from './email.service';
 import { RedisService, redisService } from './redis.service';
 import { UserRepository, userRepository } from '../repositories/user.repository';
 import { ApiError } from '../utils/api-error';
@@ -23,7 +24,8 @@ export class OtpService implements IOtpService {
 
   constructor(
     private readonly redisSvc: RedisService = redisService,
-    private readonly userRepo: UserRepository = userRepository
+    private readonly userRepo: UserRepository = userRepository,
+    private readonly mailer: EmailService = emailService
   ) {}
 
   public async sendOtp(
@@ -58,6 +60,23 @@ export class OtpService implements IOtpService {
     };
 
     await this.redisSvc.setJson(otpDataKey, record, this.OTP_EXPIRY_SECONDS);
+
+    // Email destinations are delivered through Brevo. Phone destinations keep
+    // the existing SMS path.
+    const isEmail = destination.includes('@');
+    if (isEmail) {
+      try {
+        await this.mailer.sendOtp({
+          to: destination,
+          code,
+          purpose: input.purpose,
+          expiresInMinutes: Math.round(this.OTP_EXPIRY_SECONDS / 60),
+        });
+      } catch (error: any) {
+        console.error('[Email] OTP delivery failed:', error?.message);
+        throw ApiError.internal('Unable to send the verification email. Please try again.');
+      }
+    }
 
     // In non-production, log and return dev code for automated/sandbox testing
     const isDev = process.env.NODE_ENV !== 'production';
