@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 import { config } from './env';
+import { resolveMongoUri } from '../utils/mongo-uri';
 
 export const connectDatabase = async (): Promise<void> => {
   try {
     mongoose.set('strictQuery', true);
-    await mongoose.connect(config.mongo.uri);
+    await mongoose.connect(await resolveMongoUri(config.mongo.uri));
     console.log(`[MongoDB] Connected successfully to database: ${mongoose.connection.name}`);
   } catch (error) {
     console.error('[MongoDB] Connection error:', error);

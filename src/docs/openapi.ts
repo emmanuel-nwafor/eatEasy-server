@@ -50,16 +50,261 @@ const pathId = (name = 'id') => ({
   description: `The ${name}`,
 });
 
-const jsonBody = (description: string, required = true) => ({
+/**
+ * Request body examples. Swagger UI reads the example to pre-fill the body and
+ * builds the schema from it, so a tester can press "Try it out" and send a
+ * valid body without typing any JSON.
+ */
+const REQUEST_EXAMPLES = {
+  'Account details': {
+    name: 'Ada Obi',
+    email: 'vendor@eateasy.com',
+    password: 'Password123!',
+    phone: '+2348012345678',
+    role: 'RESTAURANT',
+  },
+  'Email and password': { email: 'vendor@eateasy.com', password: 'password123' },
+  'Google credential token': { idToken: 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImFiYyJ9...', role: 'CUSTOMER' },
+  'Destination and purpose': { destination: 'vendor@eateasy.com', purpose: 'LOGIN' },
+  'Destination and code': { destination: 'vendor@eateasy.com', code: '482913', purpose: 'LOGIN' },
+  'Profile fields': {
+    name: 'Chef Mario',
+    phone: '+2348012345678',
+    avatar: 'https://res.cloudinary.com/eat-easy/image/upload/avatar.jpg',
+  },
+  PIN: { pin: '2468' },
+  Address: {
+    label: 'Home',
+    street: '12 Ogui Road',
+    city: 'Enugu',
+    state: 'Enugu',
+    postalCode: '400102',
+    isDefault: true,
+    location: { type: 'Point', coordinates: [7.4985, 6.4402] },
+  },
+  'Account email': { email: 'vendor@eateasy.com' },
+  'Email, code and new password': {
+    email: 'vendor@eateasy.com',
+    code: '482913',
+    password: 'NewPassword123!',
+  },
+  'Email and code': { email: 'vendor@eateasy.com', code: '482913' },
+  'Restaurant details': {
+    name: 'Burger & Grill Co.',
+    description: 'Gourmet handcrafted burgers and crispy wings.',
+    cuisines: ['Burgers', 'Fast Food'],
+    address: {
+      street: '456 Broadway Blvd',
+      city: 'Enugu',
+      state: 'Enugu',
+      postalCode: '400102',
+      location: { type: 'Point', coordinates: [7.4985, 6.4402] },
+    },
+    deliveryFee: 70000,
+    minimumOrder: 150000,
+    estimatedDeliveryTimeMin: 25,
+  },
+  'Restaurant fields': {
+    name: 'Burger & Grill Co.',
+    description: 'Gourmet handcrafted burgers and crispy wings.',
+    isOpen: true,
+    deliveryFee: 70000,
+    minimumOrder: 150000,
+    estimatedDeliveryTimeMin: 25,
+    openingHours: { open: '08:00', close: '22:00' },
+  },
+  'Menu item': {
+    name: 'The Classic Cheeseburger',
+    description: 'Prime beef patty, cheddar, lettuce and house sauce.',
+    price: 350000,
+    category: 'Burgers',
+    image: 'https://res.cloudinary.com/eat-easy/image/upload/burger.jpg',
+    isAvailable: true,
+    tags: ['Popular'],
+    sizeVariants: [{ name: 'Regular', servings: '1 Person', price: 350000 }],
+    topUps: [{ name: 'Extra cheese', description: '', price: 10000 }],
+  },
+  'Menu item fields': {
+    name: 'The Classic Cheeseburger',
+    price: 370000,
+    isAvailable: true,
+  },
+  'Order details': {
+    restaurantId: '66f1a2b3c4d5e6f7a8b9c0d1',
+    items: [
+      {
+        menuItemId: '66f2a2b3c4d5e6f7a8b9c0d2',
+        quantity: 2,
+        specialInstructions: 'No onions',
+        size: 'Regular',
+        topUps: ['Extra cheese'],
+      },
+    ],
+    deliveryAddress: {
+      street: '5 Zik Avenue',
+      city: 'Enugu',
+      state: 'Enugu',
+      postalCode: '400102',
+      contactPhone: '+2348012345678',
+    },
+    paymentMethod: 'WALLET',
+    customerNotes: 'Call me at the gate',
+    tip: 20000,
+    isScheduled: false,
+    isGift: false,
+  },
+  Status: { status: 'PREPARING', note: 'Kitchen started the order' },
+  'Rider id': { riderId: '66f3a2b3c4d5e6f7a8b9c0d3' },
+  'Amount and provider': {
+    amount: 500000,
+    reference: 'TOPUP-2026-0001',
+    paymentChannel: 'Bank Transfer / Card',
+  },
+  'Order and amount': { orderId: '66f4a2b3c4d5e6f7a8b9c0d4', pin: '2468' },
+  'Amount and bank': {
+    amount: 1000000,
+    bankName: 'GTBank',
+    accountNumber: '0123456789',
+    accountName: 'Chef Mario',
+  },
+  Amount: {
+    amount: 500000,
+    returnUrl: 'https://eateasy.app/wallet/topup/success',
+    cancelUrl: 'https://eateasy.app/wallet/topup/cancel',
+  },
+  'Amount and purpose': {
+    amount: 500000,
+    paymentType: 'card',
+    redirectUrl: 'https://eateasy.app/wallet/topup/success',
+  },
+  Review: {
+    orderId: '66f4a2b3c4d5e6f7a8b9c0d4',
+    restaurantRating: 5,
+    restaurantReview: 'Hot food and fast delivery.',
+    riderRating: 5,
+    riderReview: 'Polite and quick.',
+  },
+  Reply: { reply: 'Thank you! We are glad you liked it.' },
+  'Promo code and amount': {
+    code: 'EASY10',
+    restaurantId: '66f1a2b3c4d5e6f7a8b9c0d1',
+    itemsTotal: 500000,
+  },
+  'Promo code': {
+    code: 'EASY10',
+    discountType: 'PERCENTAGE',
+    discountValue: 10,
+    minimumOrderAmount: 200000,
+    startDate: '2026-12-01T00:00:00.000Z',
+    endDate: '2027-01-31T23:59:59.000Z',
+    usageLimit: 500,
+    userUsageLimit: 1,
+    isActive: true,
+  },
+  Coordinates: { longitude: 7.4985, latitude: 6.4402 },
+  Document: {
+    documentType: 'BUSINESS_REGISTRATION',
+    documentUrl: 'https://res.cloudinary.com/eat-easy/image/upload/cac-cert.pdf',
+    publicId: 'eat-easy/verifications/cac-cert',
+  },
+  'Review decision': { status: 'VERIFIED', rejectionReason: '' },
+  Participant: {
+    type: 'CUSTOMER_RESTAURANT',
+    recipientId: '66f5a2b3c4d5e6f7a8b9c0d5',
+    recipientRole: 'CUSTOMER',
+    orderId: '66f4a2b3c4d5e6f7a8b9c0d4',
+  },
+  Message: { text: 'Your order is on the way.', messageType: 'TEXT' },
+  Callee: {
+    receiverId: '66f5a2b3c4d5e6f7a8b9c0d5',
+    receiverRole: 'CUSTOMER',
+    orderId: '66f4a2b3c4d5e6f7a8b9c0d4',
+    callType: 'AUDIO',
+  },
+  Room: { roomId: 'room-66f4-0001', effectiveTimeInSeconds: 3600 },
+  'Accept or reject': { response: 'ACCEPT' },
+  Settings: {
+    platformCommissionPercent: 12,
+    serviceFeePercent: 3,
+    minWithdrawalThreshold: 100000,
+    orderTimeoutMinutes: 15,
+    maintenanceMode: false,
+    supportPhone: '+2348012345678',
+    supportEmail: 'support@eateasy.app',
+  },
+  'Block flag': { isBlocked: true },
+  Reason: { reason: 'Customer asked to cancel the order' },
+  Adjustment: {
+    userId: '66f5a2b3c4d5e6f7a8b9c0d5',
+    amount: 500000,
+    reason: 'Goodwill refund',
+    type: 'CREDIT',
+  },
+  Config: { payoutDay: 'SUNDAY', minPayoutThreshold: 500000, autoPayoutEnabled: true },
+  'Payout batch': { riderUserIds: ['66f3a2b3c4d5e6f7a8b9c0d3'] },
+  Decision: { userId: '66f6a2b3c4d5e6f7a8b9c0d6', approved: true, rejectionReason: '' },
+  Role: {
+    name: 'Support Lead',
+    slug: 'support-lead',
+    description: 'Handles customer complaints',
+    permissions: ['roles:manage'],
+  },
+  'User and role': {
+    userId: '66f5a2b3c4d5e6f7a8b9c0d5',
+    roleId: '66f7a2b3c4d5e6f7a8b9c0d7',
+  },
+  'Role fields': {
+    name: 'Support Lead',
+    description: 'Handles reviews and complaints',
+    permissions: ['roles:manage'],
+  },
+} as const;
+
+type RequestDescription = keyof typeof REQUEST_EXAMPLES;
+
+/** Build a JSON schema from an example value. */
+const schemaFromExample = (value: any): any => {
+  if (Array.isArray(value)) {
+    return { type: 'array', items: value.length ? schemaFromExample(value[0]) : {} };
+  }
+
+  if (value !== null && typeof value === 'object') {
+    const properties: Record<string, any> = {};
+    Object.keys(value).forEach((key) => {
+      properties[key] = schemaFromExample((value as Record<string, any>)[key]);
+    });
+    return { type: 'object', properties, required: Object.keys(properties) };
+  }
+
+  if (typeof value === 'number') return { type: 'number', example: value };
+  if (typeof value === 'boolean') return { type: 'boolean', example: value };
+
+  if (typeof value === 'string') {
+    if (/^\S+@\S+\.\S+$/.test(value)) return { type: 'string', format: 'email', example: value };
+    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
+      return { type: 'string', format: 'date-time', example: value };
+    }
+    return { type: 'string', example: value };
+  }
+
+  return {};
+};
+
+const body = (example: any, required = true) => ({
   required,
   content: {
     'application/json': {
-      schema: { type: 'object', additionalProperties: true },
-      example: {},
+      schema: schemaFromExample(example),
+      example,
     },
   },
-  description,
 });
+
+/** Build a documented request body from a named example. */
+const jsonBody = (description: RequestDescription, required = true) => {
+  const example = REQUEST_EXAMPLES[description];
+  return { ...body(example, required), description };
+};
 
 type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
@@ -172,38 +417,108 @@ add('/api/restaurants/{id}/menu/{itemId}', 'delete', op('delete', 'Restaurants',
 }));
 
 // Vendor namespace
-const VENDOR_ROUTES: [HttpMethod, string, string][] = [
+const vendorMenuItem = {
+  name: 'Pepper Soup (Catfish)',
+  description: 'Hot and spicy catfish pepper soup with local herbs.',
+  category: 'Soups',
+  price: 450000,
+  imageUri: 'https://res.cloudinary.com/eat-easy/image/upload/pepper-soup.jpg',
+  isAvailable: true,
+  offerDifferentSizes: true,
+  sizes: [
+    { name: 'Small', price: 350000, servesDescription: '1 Person' },
+    { name: 'Large', price: 550000, servesDescription: '2 People' },
+  ],
+  extras: [{ name: 'Extra fish', price: 150000 }],
+};
+
+const payoutAccount = {
+  bankName: 'GTBank',
+  bankCode: '058',
+  accountNumber: '0123456789',
+  accountName: 'Chef Mario',
+  makeDefault: true,
+};
+
+const VENDOR_ROUTES: [HttpMethod, string, string, Record<string, any>?][] = [
   ['get', '/api/vendor/store', 'Get the vendor store profile'],
-  ['put', '/api/vendor/store', 'Update the vendor store profile'],
+  ['put', '/api/vendor/store', 'Update the vendor store profile', {
+    name: 'Burger & Grill Co.',
+    description: 'Gourmet handcrafted burgers and crispy wings.',
+    cuisines: ['Burgers', 'Fast Food'],
+    address: {
+      street: '456 Broadway Blvd',
+      city: 'Enugu',
+      state: 'Enugu',
+      postalCode: '400102',
+    },
+    openingHours: { open: '08:00', close: '22:00' },
+    estimatedDeliveryTimeMin: 25,
+    deliveryFee: 70000,
+    minimumOrder: 150000,
+  }],
   ['patch', '/api/vendor/store/status', 'Open or close the store'],
   ['get', '/api/vendor/menu', 'List vendor menu items'],
-  ['post', '/api/vendor/menu', 'Create a menu item'],
-  ['put', '/api/vendor/menu/{itemId}', 'Update a menu item'],
+  ['post', '/api/vendor/menu', 'Create a menu item', vendorMenuItem],
+  ['put', '/api/vendor/menu/{itemId}', 'Update a menu item', {
+    name: 'Pepper Soup (Catfish)',
+    price: 470000,
+    isAvailable: true,
+  }],
   ['delete', '/api/vendor/menu/{itemId}', 'Delete a menu item'],
-  ['patch', '/api/vendor/menu/{itemId}/availability', 'Set menu item availability'],
+  ['patch', '/api/vendor/menu/{itemId}/availability', 'Set menu item availability', {
+    isAvailable: false,
+  }],
   ['get', '/api/vendor/menu/categories', 'List vendor categories'],
-  ['post', '/api/vendor/menu/categories', 'Create a category'],
-  ['patch', '/api/vendor/menu/categories/{label}', 'Update a category'],
+  ['post', '/api/vendor/menu/categories', 'Create a category', {
+    label: 'Soups',
+    imageUrl: 'https://res.cloudinary.com/eat-easy/image/upload/soups.jpg',
+  }],
+  ['patch', '/api/vendor/menu/categories/{label}', 'Update a category', {
+    label: 'Soups & Swallow',
+    imageUrl: 'https://res.cloudinary.com/eat-easy/image/upload/soups.jpg',
+  }],
   ['delete', '/api/vendor/menu/categories/{label}', 'Delete a category'],
   ['get', '/api/vendor/orders', 'List vendor orders'],
   ['get', '/api/vendor/orders/{orderId}', 'Get a vendor order'],
   ['post', '/api/vendor/orders/{orderId}/accept', 'Accept an order'],
-  ['post', '/api/vendor/orders/{orderId}/decline', 'Decline an order'],
+  ['post', '/api/vendor/orders/{orderId}/decline', 'Decline an order', {
+    reason: 'Some items are out of stock',
+  }],
   ['post', '/api/vendor/orders/{orderId}/ready', 'Mark an order ready'],
   ['post', '/api/vendor/orders/{orderId}/hand-over', 'Hand an order to the rider'],
   ['get', '/api/vendor/reviews', 'List store reviews'],
-  ['post', '/api/vendor/reviews/{reviewId}/reply', 'Reply to a store review'],
+  ['post', '/api/vendor/reviews/{reviewId}/reply', 'Reply to a store review', {
+    reply: 'Thank you! We are glad you enjoyed the meal.',
+  }],
   ['get', '/api/vendor/earnings/summary', 'Get the earnings summary'],
   ['get', '/api/vendor/earnings/breakdown', 'Get the earnings breakdown'],
   ['get', '/api/vendor/payout-accounts', 'List payout accounts'],
-  ['post', '/api/vendor/payout-accounts', 'Add a payout account'],
-  ['put', '/api/vendor/payout-accounts/default', 'Replace the default payout account'],
+  ['post', '/api/vendor/payout-accounts', 'Add a payout account', payoutAccount],
+  ['put', '/api/vendor/payout-accounts/default', 'Replace the default payout account', payoutAccount],
   ['get', '/api/vendor/payout-accounts/history', 'List payout history'],
   ['patch', '/api/vendor/payout-accounts/{accountId}/default', 'Set the default payout account'],
 ];
 
-VENDOR_ROUTES.forEach(([method, path, summary]) => {
-  add(path, method, op(method, 'Vendor', summary));
+VENDOR_ROUTES.forEach(([method, path, summary, example]) => {
+  add(
+    path,
+    method,
+    op(method, 'Vendor', summary, {
+      parameters: path.includes('{orderId}')
+        ? [pathId('orderId')]
+        : path.includes('{itemId}')
+          ? [pathId('itemId')]
+          : path.includes('{reviewId}')
+            ? [pathId('reviewId')]
+            : path.includes('{label}')
+              ? [pathId('label')]
+              : path.includes('{accountId}')
+                ? [pathId('accountId')]
+                : undefined,
+      requestBody: example ? body(example) : undefined,
+    })
+  );
 });
 
 // Orders
